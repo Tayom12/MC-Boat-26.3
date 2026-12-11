@@ -177,9 +177,10 @@ public final class NeonBoatModel {
             boxP(NAVY, p2, -1.7, -L2, -1.7, 3.4, L2, 3.4);
             boxP(CYAN, p2, 1.7, -L2 + 1, -0.5, 0.4, L2 - 2, 1.0);
             box(BLACK, bx - 2.8, by - 1.5, z - 2.8, 5.6, 3, 5.6);   // base collar
-            // thin rear diagonal brace
-            PartPose br = at(bx - 5.0, by, z, 0, 0, 0.55);
-            boxP(BLACK, br, -0.9, -22, -0.9, 1.8, 22, 1.8);
+            // thick rear diagonal brace: starts at the stern corner and joins the leg about 2/3 of the way up
+            PartPose br = at(-30.5, by, z, 0, 0, 0.48);
+            boxP(NAVY, br, -2.3, -27, -2.2, 4.6, 27, 4.4);
+            box(BLACK, -33.2, by - 1.5, z - 2.7, 5.8, 3, 5.4);          // stern corner block
         }
         double tx = bx + (L1 + L2) * Math.sin(th), ty = by - (L1 + L2) * Math.cos(th);
         // cross brace between the legs
