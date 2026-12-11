@@ -25,7 +25,7 @@ public class NeonBoatMod implements ModInitializer {
         BuiltInRegistries.ENTITY_TYPE, BOAT_KEY,
         EntityType.Builder.<NeonBoat>of(NeonBoat::new, MobCategory.MISC)
             .noLootTable()
-            .sized(1.8f, 0.6f)
+            .sized(2.8f, 0.7f)
             .eyeHeight(0.6f)
             .clientTrackingRange(10)
             .build(BOAT_KEY));

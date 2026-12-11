@@ -4,13 +4,14 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 
 /**
- * High-detail procedural speedboat (~250 cubes). Model space: +X = bow, Y is DOWN, Z = sideways. 16 units = 1 block.
- * The hull is lofted from thin slices following a plan-form / sheer / keel curve, so it looks smooth and pointed.
- * Texture (256x256) is flat colour bands, one band per material, see V_* constants.
+ * Wide, high-detail speedboat. Model space: +X = bow, Y is DOWN, Z = sideways. 16 units = 1 block.
+ * Hull is lofted from thin slices (plan-form / sheer / keel curves). Texture is 256x512 flat bands, 64 px each.
  */
 public final class NeonBoatModel {
-    // texture bands (v offset). Every band is 32 px tall, full width.
-    static final int NAVY = 0, BLACK = 32, WHITE = 64, GREY = 96, CYAN = 128, TEAL = 160, GLASS = 192, CHROME = 224;
+    static final int NAVY = 0, BLACK = 64, WHITE = 128, GREY = 192, CYAN = 256, TEAL = 320, GLASS = 384, CHROME = 448;
+
+    static final double W = 19.2;      // half width of the hull  (boat is ~2.4 blocks wide)
+    static final double BOW = 14;      // x where the pointed bow begins (cockpit is behind this)
 
     private final PartDefinition root;
     private int n = 0;
@@ -30,18 +31,18 @@ public final class NeonBoatModel {
         return PartPose.offsetAndRotation((float) x, (float) y, (float) z, (float) rx, (float) ry, (float) rz);
     }
 
-    // ---- hull profile ----
     static double halfWidth(double x) {
-        if (x >= 0) { double t = x / 33.0; return 9.6 * Math.pow(Math.max(0, 1 - t * t), 0.55); }
-        if (x < -14) return 9.6 - (-14 - x) * 0.12;
-        return 9.6;
+        double u = x - BOW;
+        if (u >= 0) return W * Math.pow(Math.max(0, 1 - u / 27.0), 0.75);
+        if (x < -18) return W - (-18 - x) * 0.2;
+        return W;
     }
     static double sheer(double x) {
-        double s = Math.max(0, Math.min(1, (x + 10) / 40.0));
-        return -8 - 2.5 * (s * s * (3 - 2 * s));
+        double s = Math.max(0, Math.min(1, x / 44.0));
+        return -9 - 3 * (s * s * (3 - 2 * s));
     }
     static double keel(double x) {
-        return x < 4 ? 0 : -5.5 * Math.pow((x - 4) / 30.0, 1.8);
+        return x < BOW + 2 ? 0 : -7 * Math.pow((x - BOW - 2) / 25.0, 1.8);
     }
 
     public static LayerDefinition createLayer() {
@@ -51,142 +52,148 @@ public final class NeonBoatModel {
         m.cockpit();
         m.windshield();
         m.tower();
-        return LayerDefinition.create(mesh, 256, 256);
+        return LayerDefinition.create(mesh, 256, 512);
     }
 
     private void hull() {
-        // transom
-        double wt = halfWidth(-22);
-        box(NAVY, -23, sheer(-22), -wt, 1.2, -sheer(-22), wt * 2);
-        box(CYAN, -23.3, sheer(-22) - 0.3, -wt, 0.4, 0.8, wt * 2);
+        double wt = halfWidth(-28);
+        box(NAVY, -29.2, sheer(-28), -wt, 1.2, -sheer(-28), wt * 2);
+        box(CYAN, -29.5, sheer(-28) - 0.3, -wt, 0.4, 0.8, wt * 2);
 
-        for (double x = -22; x < 34; x += 2) {
+        for (double x = -28; x < 42; x += 2) {
             double xc = x + 1, w = halfWidth(xc);
-            if (w < 0.6) continue;
+            if (w < 0.5) continue;
             double top = sheer(xc), bot = keel(xc), h = bot - top;
-            boolean cockpit = xc < 4;
 
-            if (cockpit) {
-                // side walls + floor
+            if (xc < BOW) {
+                // open cockpit: side walls, inner liner, floor
                 box(NAVY, x, top, w - 1.6, 2, h, 1.6);
                 box(NAVY, x, top, -w, 2, h, 1.6);
-                box(BLACK, x, bot - 3, -(w - 1.0) , 2, 3, (w - 1.0) * 2);
-                box(BLACK, x, top + h * 0.55, w - 1.9, 2, h * 0.45, 0.8);
-                box(BLACK, x, top + h * 0.55, -(w - 1.9) - 0.8, 2, h * 0.45, 0.8);
+                box(BLACK, x, bot - 3, -(w - 1.0), 2, 3, (w - 1.0) * 2);
+                box(BLACK, x, top + h * 0.5, w - 2.4, 2, h * 0.5, 0.8);
+                box(BLACK, x, top + h * 0.5, -(w - 2.4) - 0.8, 2, h * 0.5, 0.8);
             } else {
-                // solid bow: navy upper, black lower (V-shaped)
+                // solid bow: navy upper, narrower black lower (V hull)
                 box(NAVY, x, top, -w, 2, h * 0.6, w * 2);
                 double lw = w * 0.62;
                 box(BLACK, x, top + h * 0.6, -lw, 2, h * 0.4, lw * 2);
             }
-            // neon sheer line on both sides
+            // neon sheer line, both sides
             box(CYAN, x, top - 0.35, w - 0.7, 2, 0.7, 0.7);
             box(CYAN, x, top - 0.35, -w, 2, 0.7, 0.7);
 
-            // teal flank accent (diagonal band, only some slices)
-            if (xc > -8 && xc < 14 && ((int) Math.floor(xc / 2)) % 2 == 0) {
-                double yy = top + h * 0.30 + (xc + 8) * 0.06;
-                box(TEAL, x, yy, w - 0.05, 2, 1.8, 0.35);
-                box(TEAL, x, yy, -w - 0.3, 2, 1.8, 0.35);
+            // teal diagonal flank accents
+            if (xc > -12 && xc < 18 && ((int) Math.floor(xc / 2)) % 2 == 0) {
+                double yy = top + h * 0.30 + (xc + 12) * 0.05;
+                box(TEAL, x, yy, w - 0.05, 2, 2.0, 0.35);
+                box(TEAL, x, yy, -w - 0.3, 2, 2.0, 0.35);
             }
         }
-        // bow tip cap
-        box(NAVY, 32, sheer(33), -0.9, 2, 3.5, 1.8);
-        box(CYAN, 32, sheer(33) - 0.35, -0.5, 2, 0.7, 1.0);
-        // stern sun-pad & engine hatch
-        box(WHITE, -21.5, -6.3, -7.9, 4.5, 1.6, 15.8);
-        box(BLACK, -21.5, -4.7, -7.9, 4.5, 2.2, 15.8);
-        box(GREY, -17.2, -6.2, -7.9, 0.5, 1.4, 15.8);
+        // stern sun-pad
+        box(WHITE, -27.5, -7.3, -17, 4.5, 1.6, 34);
+        box(BLACK, -27.5, -5.7, -17, 4.5, 2.7, 34);
+        box(CYAN, -23.2, -7.2, -17, 0.4, 0.4, 34);
     }
 
     private void seat(double x0, double z0) {
-        // cushion + bolsters + base
-        box(WHITE, x0, -6.0, z0 - 3, 6, 2.2, 6);
-        box(GREY, x0, -6.4, z0 - 3, 6, 0.5, 1.0);
-        box(GREY, x0, -6.4, z0 + 2, 6, 0.5, 1.0);
-        box(BLACK, x0 + 1.5, -3.8, z0 - 2, 3, 1.3, 4);
-        // back rest (leans back toward the stern = -X) + headrest + side bolsters + neon stripe
-        PartPose lean = at(x0, -5.8, z0, 0, 0, -0.14);
-        boxP(WHITE, lean, -2.4, -9.5, -3, 2.4, 9.5, 6);
-        boxP(WHITE, lean, -2.2, -13.2, -2.2, 2.0, 3.6, 4.4);
-        boxP(GREY, lean, -2.8, -8.5, -3.9, 3.0, 8.0, 1.0);
-        boxP(GREY, lean, -2.8, -8.5, 2.9, 3.0, 8.0, 1.0);
-        boxP(CYAN, lean, 0.05, -8.0, -0.4, 0.35, 7.0, 0.8);
-        boxP(BLACK, lean, -2.6, -9.9, -3.0, 0.4, 0.4, 6);
+        box(WHITE, x0, -6.0, z0 - 4, 6, 2.2, 8);                  // cushion
+        box(GREY, x0, -6.4, z0 - 4, 6, 0.5, 1.0);                 // cushion bolsters
+        box(GREY, x0, -6.4, z0 + 3, 6, 0.5, 1.0);
+        box(BLACK, x0 + 1.5, -3.8, z0 - 3, 3, 1.3, 6);            // base
+        PartPose lean = at(x0, -5.8, z0, 0, 0, -0.14);           // backrest leans toward stern
+        boxP(WHITE, lean, -2.4, -9.5, -4, 2.4, 9.5, 8);
+        boxP(WHITE, lean, -2.2, -13.2, -2.8, 2.0, 3.6, 5.6);      // headrest
+        boxP(GREY, lean, -2.8, -8.5, -4.9, 3.0, 8.0, 1.0);        // side bolsters
+        boxP(GREY, lean, -2.8, -8.5, 3.9, 3.0, 8.0, 1.0);
+        boxP(CYAN, lean, 0.05, -8.0, -0.5, 0.35, 7.0, 1.0);       // neon stripe
+        boxP(BLACK, lean, -2.6, -9.9, -4.0, 0.4, 0.4, 8);
     }
 
     private void cockpit() {
-        double[] zs = {-4.8, 4.8};
-        for (double z : zs) { seat(-3, z); seat(-13, z); }
-        // centre console with neon top
-        box(GREY, -16, -5.2, -1.4, 19, 2.6, 2.8);
-        box(CYAN, -16, -5.4, -0.3, 19, 0.3, 0.6);
-        // dashboard
-        box(BLACK, 1.5, -12.5, -8.0, 3.2, 9.6, 16);
-        box(NAVY, 0.8, -13.0, -8.0, 2.4, 1.0, 16);
-        box(CYAN, 0.6, -13.2, -7.5, 0.5, 0.4, 15);
-        box(CHROME, 4.65, -11.0, -3.0, 0.3, 1.8, 2.6); // gauge
-        box(CHROME, 4.65, -11.0, 1.0, 0.3, 1.8, 2.6);
-        // steering wheel (driver on +Z) as a tilted square ring + column
-        PartPose sw = at(0.2, -10.5, 4.8, 0, 0, -0.8);
-        boxP(BLACK, sw, -0.3, -2.4, -2.4, 0.6, 0.6, 4.8);
-        boxP(BLACK, sw, -0.3, 1.8, -2.4, 0.6, 0.6, 4.8);
-        boxP(BLACK, sw, -0.3, -2.4, -2.4, 0.6, 4.8, 0.6);
-        boxP(BLACK, sw, -0.3, -2.4, 1.8, 0.6, 4.8, 0.6);
-        boxP(CHROME, sw, -0.3, -0.4, -0.4, 0.6, 0.8, 0.8);
-        box(BLACK, 0.8, -10.8, 4.3, 1.2, 4.5, 1.0);
+        // two rows, two seats each, lots of legroom: rear row ~10px, front row ~8.5px free in front of the seats
+        double[] zs = {-9.0, 9.0};
+        for (double z : zs) { seat(-21, z); seat(-2.5, z); }
+        // centre console between the seats
+        box(GREY, -20, -5.4, -2.2, 31, 2.8, 4.4);
+        box(CYAN, -20, -5.6, -0.4, 31, 0.3, 0.8);
+        // dashboard across the whole width
+        box(BLACK, 11.5, -13.5, -17.2, 3.6, 10.5, 34.4);
+        box(NAVY, 10.8, -14.0, -17.2, 2.6, 1.0, 34.4);
+        box(CYAN, 10.6, -14.2, -16.5, 0.5, 0.4, 33);
+        box(CHROME, 11.3, -11.5, -4.0, 0.3, 2.0, 3.0);            // gauges
+        box(CHROME, 11.3, -11.5, 1.0, 0.3, 2.0, 3.0);
+        // steering wheel in front of the right-hand front seat
+        PartPose sw = at(7.0, -10.5, 9.0, 0, 0, -0.8);
+        boxP(BLACK, sw, -0.3, -2.6, -2.6, 0.6, 0.6, 5.2);
+        boxP(BLACK, sw, -0.3, 2.0, -2.6, 0.6, 0.6, 5.2);
+        boxP(BLACK, sw, -0.3, -2.6, -2.6, 0.6, 5.2, 0.6);
+        boxP(BLACK, sw, -0.3, -2.6, 2.0, 0.6, 5.2, 0.6);
+        boxP(CHROME, sw, -0.3, -0.5, -0.5, 0.6, 1.0, 1.0);
+        box(BLACK, 7.5, -11.0, 8.3, 4.2, 1.6, 1.4);               // column
     }
 
     private void windshield() {
-        double bx = 5.2, by = sheer(5.2) + 0.4;
-        // centre pane, leaning back (top toward -X)
-        PartPose c = at(bx, by, 0, 0, 0, -0.42);
-        boxP(GLASS, c, -0.3, -10.5, -5.4, 0.6, 10.5, 10.8);
-        boxP(NAVY, c, -0.6, -11.3, -5.8, 1.2, 0.9, 11.6);      // header
-        boxP(CYAN, c, 0.4, -11.2, -5.8, 0.3, 0.5, 11.6);       // neon header line
-        // swept wings
+        double bx = 15.5, by = sheer(15.5) + 0.4;
+        PartPose c = at(bx, by, 0, 0, 0, -0.45);                  // raked back
+        // big centre pane + divider + neon header
+        boxP(GLASS, c, -0.3, -11.5, -9.0, 0.6, 11.5, 18.0);
+        boxP(NAVY, c, -0.7, -12.4, -9.6, 1.4, 1.0, 19.2);
+        boxP(CYAN, c, 0.45, -12.3, -9.6, 0.3, 0.5, 19.2);
+        boxP(NAVY, c, -0.7, -11.8, -0.6, 1.4, 11.8, 1.2);
         for (int s = -1; s <= 1; s += 2) {
-            PartPose wp = at(bx - 0.2, by, s * 5.4, 0, -s * 0.65, -0.42);
-            double z0 = s > 0 ? 0 : -4.2;
-            boxP(GLASS, wp, -0.3, -10.0, z0, 0.6, 10.0, 4.2);
-            boxP(NAVY, wp, -0.6, -10.8, z0 - (s > 0 ? 0 : 0.2), 1.2, 0.9, 4.4);
-            // A-pillar at outer end
-            double pz = s > 0 ? 3.9 : -4.6;
-            boxP(NAVY, wp, -0.9, -11.0, pz, 1.8, 11.2, 1.0);
-            // centre divider posts
-            boxP(NAVY, c, -0.6, -10.8, s * 5.4 - 0.5, 1.2, 10.8, 1.0);
+            // junction strut between centre pane and wing
+            boxP(NAVY, c, -0.7, -11.8, s * 9.0 - 0.6, 1.4, 11.8, 1.2);
+            // swept wing pane
+            PartPose wp = at(bx - 0.3, by, s * 9.0, 0, -s * 0.6, -0.45);
+            double z0 = s > 0 ? 0 : -7.4;
+            boxP(GLASS, wp, -0.3, -11.0, z0, 0.6, 11.0, 7.4);
+            boxP(NAVY, wp, -0.7, -11.9, z0 - 0.2, 1.4, 1.0, 7.8);
+            boxP(CYAN, wp, 0.45, -11.8, z0 - 0.2, 0.3, 0.5, 7.8);
+            // dark wedge fairing beside the wing, stepping down toward the stern
+            for (int i = 0; i < 7; i++) {
+                double hh = 12.5 - i * 1.7;
+                double xx = bx - 0.8 - i * 1.7;
+                double zz = s > 0 ? 15.4 : -19.0;
+                double sy = sheer(xx);
+                box(NAVY, xx - 1.7, sy - hh, zz, 1.7, hh, 3.6);
+                box(CYAN, xx - 1.7, sy - hh - 0.35, zz, 1.7, 0.4, 3.6);
+            }
         }
-        // glossy base fairing
-        box(NAVY, bx - 1.6, by - 0.6, -9.0, 3.2, 1.2, 18);
-        box(CYAN, bx + 1.3, by - 0.9, -9.0, 0.4, 0.5, 18);
+        box(NAVY, bx - 1.8, by - 0.6, -W + 0.5, 3.6, 1.2, 2 * W - 1);   // base fairing
+        box(CYAN, bx + 1.4, by - 0.9, -W + 0.5, 0.4, 0.5, 2 * W - 1);
     }
 
     private void tower() {
-        double th = 0.27;                // legs rake forward as they rise
-        double[] zs = {-9.0, 9.0};
-        for (double z : zs) {
-            double bx = -18.5, by = -8.0;
+        double th = 0.32;                                       // legs rake forward as they rise
+        double bx = -26, by = -9.0, zl = 18.4;
+        double L1 = 18, L2 = 20;
+        for (int s = -1; s <= 1; s += 2) {
+            double z = s * zl;
             PartPose p1 = at(bx, by, z, 0, 0, th);
-            boxP(NAVY, p1, -1.9, -16, -1.9, 3.8, 16, 3.8);
-            boxP(CYAN, p1, 1.9, -15, -0.4, 0.4, 14, 0.8);       // neon strip on front face
-            double ex = bx + 16 * Math.sin(th), ey = by - 16 * Math.cos(th);
+            boxP(NAVY, p1, -2.2, -L1, -2.2, 4.4, L1, 4.4);
+            boxP(CYAN, p1, 2.2, -L1 + 1, -0.5, 0.4, L1 - 3, 1.0);
+            double ex = bx + L1 * Math.sin(th), ey = by - L1 * Math.cos(th);
             PartPose p2 = at(ex, ey, z, 0, 0, th);
-            boxP(NAVY, p2, -1.5, -18.5, -1.5, 3.0, 18.5, 3.0);
-            boxP(CYAN, p2, 1.5, -17.5, -0.4, 0.4, 16.5, 0.8);
-            // base collar
-            box(BLACK, bx - 2.4, by - 1.5, z - 2.4, 4.8, 3, 4.8);
+            boxP(NAVY, p2, -1.7, -L2, -1.7, 3.4, L2, 3.4);
+            boxP(CYAN, p2, 1.7, -L2 + 1, -0.5, 0.4, L2 - 2, 1.0);
+            box(BLACK, bx - 2.8, by - 1.5, z - 2.8, 5.6, 3, 5.6);   // base collar
+            // thin rear diagonal brace
+            PartPose br = at(bx - 5.0, by, z, 0, 0, 0.55);
+            boxP(BLACK, br, -0.9, -22, -0.9, 1.8, 22, 1.8);
         }
-        double rx = -18.5 + 34.5 * Math.sin(th), ry = -8.0 - 34.5 * Math.cos(th);
-        // roof slab (extends past the legs forward) with rounded corners faked by stepped slabs
-        box(NAVY, rx - 17, ry - 1.2, -10.6, 28, 3.0, 21.2);
-        box(BLACK, rx - 15, ry + 1.7, -9.6, 24, 0.8, 19.2);      // underside
-        box(NAVY, rx - 19, ry - 0.2, -9.6, 2.2, 2.0, 19.2);       // rear lip
-        box(NAVY, rx + 10.6, ry - 0.4, -9.6, 1.8, 2.0, 19.2);     // front lip
-        box(CYAN, rx + 12.3, ry - 0.2, -10.0, 0.5, 0.7, 20);      // neon front edge
-        box(CYAN, rx - 16.5, ry - 1.6, -10.6, 27, 0.4, 0.4);      // neon side edges (top)
-        box(CYAN, rx - 16.5, ry - 1.6, 10.2, 27, 0.4, 0.4);
-        box(GREY, rx - 9, ry - 1.8, -2.5, 14, 0.7, 5);            // roof rail detail
-        // cross brace between legs
-        box(BLACK, rx - 4.5, ry + 2.6, -9.0, 2.6, 1.6, 18);
+        double tx = bx + (L1 + L2) * Math.sin(th), ty = by - (L1 + L2) * Math.cos(th);
+        // cross brace between the legs
+        PartPose cb = at(bx + L1 * Math.sin(th), by - L1 * Math.cos(th), 0, 0, 0, th);
+        boxP(BLACK, cb, -1.3, -8, -18, 2.6, 1.6, 36);
+        // roof: long slab reaching far forward of the legs, front edge a little lower
+        PartPose rp = at(tx, ty, 0, 0, 0, 0.05);
+        boxP(NAVY, rp, -20, -2.4, -21, 40, 3.0, 42);
+        boxP(BLACK, rp, -18, 0.6, -19, 36, 0.8, 38);               // underside
+        boxP(NAVY, rp, -22, -1.6, -19, 2.2, 2.0, 38);              // rear lip
+        boxP(NAVY, rp, 19.5, -1.6, -19, 2.0, 2.2, 38);             // front lip
+        boxP(CYAN, rp, 21.4, -1.2, -20, 0.5, 0.8, 40);             // neon front edge
+        boxP(CYAN, rp, -19, -2.8, -21, 38, 0.4, 0.4);              // neon side edges
+        boxP(CYAN, rp, -19, -2.8, 20.6, 38, 0.4, 0.4);
+        boxP(GREY, rp, -12, -3.1, -4, 22, 0.7, 8);                 // roof rail
     }
 }
