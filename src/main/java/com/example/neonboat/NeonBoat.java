@@ -12,8 +12,8 @@ import net.minecraft.world.phys.Vec3;
 public class NeonBoat extends Boat {
     // Seat positions in boat-local space (x = right, y = up, z = forward), in blocks.
     private static final Vec3[] SEATS = {
-        new Vec3(-0.30, 0.15, 0.25), new Vec3( 0.30, 0.15, 0.25),
-        new Vec3(-0.30, 0.15, -0.35), new Vec3( 0.30, 0.15, -0.35)
+        new Vec3(-0.30, 0.30, 0.00), new Vec3( 0.30, 0.30, 0.00),
+        new Vec3(-0.30, 0.30, -0.62), new Vec3( 0.30, 0.30, -0.62)
     };
 
     public NeonBoat(EntityType<? extends Boat> type, Level level) {
