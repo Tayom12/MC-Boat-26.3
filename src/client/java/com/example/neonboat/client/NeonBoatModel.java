@@ -34,7 +34,7 @@ public final class NeonBoatModel {
     static double halfWidth(double x) {
         double u = x - BOW;
         if (u >= 0) return W * Math.pow(Math.max(0, 1 - u / 43.0), 0.75);
-        if (x < -18) return W - (-18 - x) * 0.2;
+        if (x < -34) return W - (-34 - x) * 0.15;
         return W;
     }
     static double sheer(double x) {
@@ -56,11 +56,11 @@ public final class NeonBoatModel {
     }
 
     private void hull() {
-        double wt = halfWidth(-28);
-        box(NAVY, -29.2, sheer(-28), -wt, 1.2, -sheer(-28), wt * 2);
-        box(CYAN, -29.5, sheer(-28) - 0.3, -wt, 0.4, 0.8, wt * 2);
+        double wt = halfWidth(-44);
+        box(NAVY, -45.2, sheer(-44), -wt, 1.2, -sheer(-44), wt * 2);
+        box(CYAN, -45.5, sheer(-44) - 0.3, -wt, 0.4, 0.8, wt * 2);
 
-        for (double x = -28; x < 58; x += 2) {
+        for (double x = -44; x < 58; x += 2) {
             double xc = x + 1, w = halfWidth(xc);
             if (w < 0.5) continue;
             double top = sheer(xc), bot = keel(xc), h = bot - top;
@@ -89,10 +89,15 @@ public final class NeonBoatModel {
                 box(TEAL, x, yy, -w - 0.3, 2, 2.0, 0.35);
             }
         }
-        // stern sun-pad
-        box(WHITE, -27.5, -7.3, -17, 4.5, 1.6, 34);
-        box(BLACK, -27.5, -5.7, -17, 4.5, 2.7, 34);
-        box(CYAN, -23.2, -7.2, -17, 0.4, 0.4, 34);
+        // long stern deck behind the seats / under the tower braces (1 extra block at the back)
+        box(WHITE, -43.5, -7.3, -16.5, 20.5, 1.6, 33);
+        box(BLACK, -43.5, -5.7, -16.5, 20.5, 2.7, 33);
+        box(CYAN, -43.5, -7.5, -16.5, 0.5, 0.5, 33);            // neon edge at the very back
+        box(CYAN, -24.0, -7.5, -16.5, 0.5, 0.5, 33);            // neon line at the seat end
+        box(GREY, -40, -7.6, -6, 10, 0.5, 12);                  // engine hatch panel
+        box(BLACK, -39.5, -7.9, -5.5, 9, 0.4, 11);
+        box(CHROME, -44.2, -6.8, -11, 0.5, 2.0, 2.0);           // rear cleats
+        box(CHROME, -44.2, -6.8, 9, 0.5, 2.0, 2.0);
     }
 
     private void seat(double x0, double z0) {
