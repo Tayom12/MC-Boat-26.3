@@ -33,16 +33,16 @@ public final class NeonBoatModel {
 
     static double halfWidth(double x) {
         double u = x - BOW;
-        if (u >= 0) return W * Math.pow(Math.max(0, 1 - u / 27.0), 0.75);
+        if (u >= 0) return W * Math.pow(Math.max(0, 1 - u / 43.0), 0.75);
         if (x < -18) return W - (-18 - x) * 0.2;
         return W;
     }
     static double sheer(double x) {
-        double s = Math.max(0, Math.min(1, x / 44.0));
+        double s = Math.max(0, Math.min(1, x / 60.0));
         return -9 - 3 * (s * s * (3 - 2 * s));
     }
     static double keel(double x) {
-        return x < BOW + 2 ? 0 : -7 * Math.pow((x - BOW - 2) / 25.0, 1.8);
+        return x < BOW + 2 ? 0 : -7 * Math.pow((x - BOW - 2) / 41.0, 1.8);
     }
 
     public static LayerDefinition createLayer() {
@@ -60,7 +60,7 @@ public final class NeonBoatModel {
         box(NAVY, -29.2, sheer(-28), -wt, 1.2, -sheer(-28), wt * 2);
         box(CYAN, -29.5, sheer(-28) - 0.3, -wt, 0.4, 0.8, wt * 2);
 
-        for (double x = -28; x < 42; x += 2) {
+        for (double x = -28; x < 58; x += 2) {
             double xc = x + 1, w = halfWidth(xc);
             if (w < 0.5) continue;
             double top = sheer(xc), bot = keel(xc), h = bot - top;
@@ -187,13 +187,12 @@ public final class NeonBoatModel {
         boxP(BLACK, cb, -1.3, -8, -18, 2.6, 1.6, 36);
         // roof: long slab reaching far forward of the legs, front edge a little lower
         PartPose rp = at(tx, ty, 0, 0, 0, 0.05);
-        boxP(NAVY, rp, -20, -2.4, -21, 40, 3.0, 42);
-        boxP(BLACK, rp, -18, 0.6, -19, 36, 0.8, 38);               // underside
-        boxP(NAVY, rp, -22, -1.6, -19, 2.2, 2.0, 38);              // rear lip
-        boxP(NAVY, rp, 19.5, -1.6, -19, 2.0, 2.2, 38);             // front lip
-        boxP(CYAN, rp, 21.4, -1.2, -20, 0.5, 0.8, 40);             // neon front edge
-        boxP(CYAN, rp, -19, -2.8, -21, 38, 0.4, 0.4);              // neon side edges
-        boxP(CYAN, rp, -19, -2.8, 20.6, 38, 0.4, 0.4);
-        boxP(GREY, rp, -12, -3.1, -4, 22, 0.7, 8);                 // roof rail
+        boxP(NAVY, rp, -2.4, -2.4, -21, 30.4, 3.0, 42);            // roof starts at the legs, reaches forward only
+        boxP(BLACK, rp, -1.0, 0.6, -19, 27.5, 0.8, 38);            // underside
+        boxP(NAVY, rp, 27.5, -1.6, -19, 2.0, 2.2, 38);             // front lip
+        boxP(CYAN, rp, 29.4, -1.2, -20, 0.5, 0.8, 40);             // neon front edge
+        boxP(CYAN, rp, -2.0, -2.8, -21, 30, 0.4, 0.4);             // neon side edges
+        boxP(CYAN, rp, -2.0, -2.8, 20.6, 30, 0.4, 0.4);
+        boxP(GREY, rp, 4, -3.1, -4, 18, 0.7, 8);                 // roof rail
     }
 }
