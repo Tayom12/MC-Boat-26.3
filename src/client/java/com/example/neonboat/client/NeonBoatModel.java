@@ -100,41 +100,158 @@ public final class NeonBoatModel {
         box(CHROME, -44.2, -6.8, 9, 0.5, 2.0, 2.0);
     }
 
+    // ------------------------------------------------------------------ interior (high detail)
+
     private void seat(double x0, double z0) {
-        box(WHITE, x0, -6.0, z0 - 4, 6, 2.2, 8);                  // cushion
-        box(GREY, x0, -6.4, z0 - 4, 6, 0.5, 1.0);                 // cushion bolsters
-        box(GREY, x0, -6.4, z0 + 3, 6, 0.5, 1.0);
-        box(BLACK, x0 + 1.5, -3.8, z0 - 3, 3, 1.3, 6);            // base
-        PartPose lean = at(x0, -5.8, z0, 0, 0, -0.14);           // backrest leans toward stern
-        boxP(WHITE, lean, -2.4, -9.5, -4, 2.4, 9.5, 8);
-        boxP(WHITE, lean, -2.2, -13.2, -2.8, 2.0, 3.6, 5.6);      // headrest
-        boxP(GREY, lean, -2.8, -8.5, -4.9, 3.0, 8.0, 1.0);        // side bolsters
-        boxP(GREY, lean, -2.8, -8.5, 3.9, 3.0, 8.0, 1.0);
-        boxP(CYAN, lean, 0.05, -8.0, -0.5, 0.35, 7.0, 1.0);       // neon stripe
-        boxP(BLACK, lean, -2.6, -9.9, -4.0, 0.4, 0.4, 8);
+        // pedestal + base
+        box(CHROME, x0 + 1.0, -3.15, z0 - 2.5, 4, 0.15, 5);          // foot plate
+        box(BLACK, x0 + 2.0, -4.0, z0 - 1.2, 2, 0.9, 2.4);           // post
+        box(BLACK, x0 + 0.2, -4.2, z0 - 3.2, 5.6, 0.6, 6.4);         // skirt
+        // cushion built from layers
+        box(WHITE, x0, -6.0, z0 - 3.6, 6, 1.8, 7.2);                 // core
+        box(WHITE, x0 + 0.3, -6.6, z0 - 3.0, 5.0, 0.7, 6.0);         // top pad
+        box(GREY, x0, -7.0, z0 - 4.0, 6, 1.2, 1.0);                  // side bolsters
+        box(GREY, x0, -7.0, z0 + 3.0, 6, 1.2, 1.0);
+        box(WHITE, x0 + 5.0, -6.9, z0 - 3.0, 1.2, 0.9, 6.0);         // thigh roll
+        box(GREY, x0 + 5.8, -6.0, z0 - 3.4, 0.5, 1.6, 6.8);          // front lip
+        box(BLACK, x0 + 0.3, -6.7, z0 - 3.05, 5.0, 0.12, 0.12);      // piping
+        box(BLACK, x0 + 0.3, -6.7, z0 + 2.93, 5.0, 0.12, 0.12);
+        box(BLACK, x0 + 0.3, -6.7, z0 - 3.0, 0.12, 0.12, 6.0);
+        box(BLACK, x0 + 4.9, -6.7, z0 - 3.0, 0.12, 0.12, 6.0);
+        box(CYAN, x0 + 0.6, -6.75, z0 - 0.15, 4.4, 0.1, 0.3);        // centre seam
+        // armrests
+        for (int s = -1; s <= 1; s += 2) {
+            double az = z0 + s * 4.6;
+            box(GREY, x0 + 0.5, -8.2, az - 0.5, 3.6, 1.0, 1.0);
+            box(BLACK, x0 + 1.4, -7.2, az - 0.3, 1.2, 0.9, 0.6);
+            box(CYAN, x0 + 0.7, -8.25, az - 0.1, 3.2, 0.1, 0.2);
+        }
+        // backrest (leans toward the stern), x<0 is behind the seat plane
+        PartPose lean = at(x0, -5.8, z0, 0, 0, -0.14);
+        boxP(BLACK, lean, -2.6, -9.8, -3.9, 0.4, 9.8, 7.8);          // rear shell
+        boxP(WHITE, lean, -2.2, -9.5, -3.6, 2.2, 9.5, 7.2);          // core
+        boxP(WHITE, lean, 0.0, -3.5, -3.4, 0.5, 3.0, 6.8);           // lumbar pad
+        boxP(WHITE, lean, 0.0, -6.6, -3.2, 0.6, 3.0, 6.4);           // mid pad
+        boxP(WHITE, lean, 0.0, -9.2, -3.0, 0.5, 2.5, 6.0);           // shoulder pad
+        boxP(BLACK, lean, 0.05, -3.65, -3.4, 0.45, 0.15, 6.8);       // piping between pads
+        boxP(BLACK, lean, 0.05, -6.75, -3.2, 0.45, 0.15, 6.4);
+        boxP(BLACK, lean, 0.05, -9.35, -3.0, 0.45, 0.15, 6.0);
+        boxP(CYAN, lean, 0.62, -9.0, -1.8, 0.2, 8.0, 0.5);           // neon stripes
+        boxP(CYAN, lean, 0.62, -9.0, 1.3, 0.2, 8.0, 0.5);
+        boxP(BLACK, lean, -2.6, -10.0, -3.9, 2.8, 0.3, 7.8);         // top cap
+        // headrest
+        boxP(WHITE, lean, -2.0, -13.4, -2.6, 1.8, 3.6, 5.2);
+        boxP(WHITE, lean, -0.2, -13.2, -2.4, 0.5, 3.2, 4.8);
+        boxP(BLACK, lean, -0.25, -10.0, -2.4, 0.15, 0.15, 4.8);
+        boxP(CHROME, lean, -1.5, -10.0, -1.6, 0.5, 0.8, 0.5);        // posts
+        boxP(CHROME, lean, -1.5, -10.0, 1.1, 0.5, 0.8, 0.5);
+        boxP(CYAN, lean, 0.35, -12.8, -0.3, 0.15, 2.6, 0.6);
+        // wrap-around wings
+        for (int s = -1; s <= 1; s += 2) {
+            PartPose wing = at(x0, -5.8, z0 + s * 3.9, 0, s * 0.18, -0.14);
+            double wz = s > 0 ? 0 : -1.3;
+            boxP(GREY, wing, -2.6, -8.8, wz, 3.4, 8.8, 1.3);
+            boxP(BLACK, wing, -2.6, -8.9, wz, 3.4, 0.25, 1.3);
+            boxP(CYAN, wing, 0.8, -7.5, wz + 0.4, 0.15, 5.0, 0.5);
+        }
+        // seat belt strap + buckle
+        boxP(BLACK, lean, 0.7, -9.0, -2.6, 0.15, 8.2, 0.9);
+        boxP(CHROME, lean, 0.7, -2.0, -2.7, 0.2, 1.0, 1.1);
+    }
+
+    private void wheel(double cx, double cy, double cz, double tilt) {
+        PartPose sw = at(cx, cy, cz, 0, 0, tilt);
+        double r = 2.6;
+        for (int k = 0; k < 12; k++) {
+            double a = Math.toRadians(k * 30.0);
+            double py = r * Math.sin(a), pz = r * Math.cos(a);
+            double px = cx - py * Math.sin(tilt), pyy = cy + py * Math.cos(tilt);
+            PartPose seg = at(px, pyy, cz + pz, -(a + Math.PI / 2), 0, tilt);
+            boxP(k == 9 ? CYAN : BLACK, seg, -0.35, -0.35, -0.9, 0.7, 0.7, 1.8);
+        }
+        boxP(BLACK, sw, -0.3, -0.3, -2.6, 0.6, 0.6, 5.2);            // spokes
+        boxP(BLACK, sw, -0.3, 0.0, -0.3, 0.6, 2.6, 0.6);
+        boxP(CHROME, sw, -0.45, -0.7, -0.7, 0.9, 1.4, 1.4);          // hub
+        boxP(CYAN, sw, -0.5, -0.2, -0.2, 0.2, 0.4, 0.4);
     }
 
     private void cockpit() {
-        // two rows, two seats each, lots of legroom: rear row ~10px, front row ~8.5px free in front of the seats
         double[] zs = {-9.0, 9.0};
         for (double z : zs) { seat(-21, z); seat(-2.5, z); }
-        // centre console between the seats
+
+        // floor: non-slip ribs and border
+        for (double x = -22; x < 10; x += 3) box(GREY, x, -3.2, -15.5, 1.2, 0.25, 31);
+        box(CYAN, -22, -3.3, -16.3, 33, 0.2, 0.3);
+        box(CYAN, -22, -3.3, 16.0, 33, 0.2, 0.3);
+
+        // side wall padding panels with piping
+        for (int i = 0; i < 5; i++) {
+            double x = -22 + i * 6.5;
+            box(GREY, x, -8.0, 16.2, 5.2, 4.0, 0.7);
+            box(GREY, x, -8.0, -16.9, 5.2, 4.0, 0.7);
+            box(BLACK, x, -8.1, 16.1, 5.2, 0.25, 0.9);
+            box(BLACK, x, -8.1, -17.0, 5.2, 0.25, 0.9);
+        }
+        box(CYAN, -22, -4.2, 15.9, 32, 0.2, 0.3);
+        box(CYAN, -22, -4.2, -16.2, 32, 0.2, 0.3);
+
+        // centre console
         box(GREY, -20, -5.4, -2.2, 31, 2.8, 4.4);
+        box(WHITE, -20, -6.1, -1.8, 9, 0.7, 3.6);
+        box(WHITE, -9.5, -6.1, -1.8, 5, 0.7, 3.6);
+        box(WHITE, -3.5, -6.1, -1.8, 5, 0.7, 3.6);
         box(CYAN, -20, -5.6, -0.4, 31, 0.3, 0.8);
-        // dashboard across the whole width
+        box(BLACK, -20, -6.2, -2.0, 31, 0.15, 0.15);
+        box(BLACK, -20, -6.2, 1.85, 31, 0.15, 0.15);
+        for (double cx : new double[]{-17.5, -12.5}) {                // cup holders
+            box(BLACK, cx, -6.3, -1.2, 2.6, 0.3, 2.4);
+            box(CHROME, cx - 0.2, -6.5, -1.4, 3.0, 0.2, 0.25);
+            box(CHROME, cx - 0.2, -6.5, 1.15, 3.0, 0.2, 0.25);
+            box(CHROME, cx - 0.2, -6.5, -1.4, 0.25, 0.2, 2.8);
+            box(CHROME, cx + 2.55, -6.5, -1.4, 0.25, 0.2, 2.8);
+        }
+        // throttle lever
+        box(BLACK, 1.0, -6.4, -1.0, 6.0, 0.7, 2.0);
+        box(CYAN, 1.4, -6.5, -0.15, 5.2, 0.15, 0.3);
+        box(CHROME, 3.4, -9.0, -0.5, 0.9, 2.7, 1.0);
+        box(BLACK, 3.2, -9.8, -0.8, 1.4, 0.9, 1.6);
+        box(CYAN, 3.9, -9.6, -0.2, 0.15, 0.4, 0.4);
+
+        // dashboard shell
         box(BLACK, 11.5, -13.5, -17.2, 3.6, 10.5, 34.4);
         box(NAVY, 10.8, -14.0, -17.2, 2.6, 1.0, 34.4);
         box(CYAN, 10.6, -14.2, -16.5, 0.5, 0.4, 33);
-        box(CHROME, 11.3, -11.5, -4.0, 0.3, 2.0, 3.0);            // gauges
-        box(CHROME, 11.3, -11.5, 1.0, 0.3, 2.0, 3.0);
-        // steering wheel in front of the right-hand front seat
-        PartPose sw = at(7.0, -10.5, 9.0, 0, 0, -0.8);
-        boxP(BLACK, sw, -0.3, -2.6, -2.6, 0.6, 0.6, 5.2);
-        boxP(BLACK, sw, -0.3, 2.0, -2.6, 0.6, 0.6, 5.2);
-        boxP(BLACK, sw, -0.3, -2.6, -2.6, 0.6, 5.2, 0.6);
-        boxP(BLACK, sw, -0.3, -2.6, 2.0, 0.6, 5.2, 0.6);
-        boxP(CHROME, sw, -0.3, -0.5, -0.5, 0.6, 1.0, 1.0);
-        box(BLACK, 7.5, -11.0, 8.3, 4.2, 1.6, 1.4);               // column
+        box(GREY, 10.8, -7.4, -17, 0.7, 3.6, 13.0);                   // glove box
+        box(BLACK, 10.6, -7.5, -17, 0.3, 0.2, 13.0);
+        box(BLACK, 10.6, -3.9, -17, 0.3, 0.2, 13.0);
+        box(CHROME, 10.2, -6.0, -11.5, 0.5, 0.5, 3.0);                // handle
+        // driver instrument cluster
+        box(BLACK, 9.8, -14.8, 4.5, 3.4, 1.0, 9.0);                   // hood
+        box(BLACK, 11.0, -13.2, 5.0, 0.5, 3.6, 8.0);
+        box(GLASS, 10.7, -12.9, 5.4, 0.35, 2.8, 7.2);
+        for (double gz : new double[]{6.7, 10.2}) {                   // two round-ish gauges
+            box(CHROME, 10.4, -12.6, gz, 0.3, 0.35, 1.6);
+            box(CHROME, 10.4, -10.55, gz, 0.3, 0.35, 1.6);
+            box(CHROME, 10.4, -12.4, gz, 0.3, 2.0, 0.35);
+            box(CHROME, 10.4, -12.4, gz + 1.25, 0.3, 2.0, 0.35);
+            box(CYAN, 10.3, -11.9, gz + 0.7, 0.2, 0.9, 0.2);
+            box(BLACK, 10.5, -12.2, gz + 0.35, 0.2, 1.5, 0.9);
+        }
+        // centre touch screen
+        box(BLACK, 10.6, -13.0, -3.8, 0.8, 4.4, 7.6);
+        box(GLASS, 10.2, -12.6, -3.4, 0.5, 3.6, 6.8);
+        for (int i = 0; i < 3; i++) box(CYAN, 9.95, -12.0 + i * 1.0, -3.0, 0.25, 0.5, i == 1 ? 5.2 : 3.0);
+        for (int i = 0; i < 4; i++) box(CHROME, 9.95, -9.4, -3.0 + i * 1.6, 0.25, 0.5, 0.8);
+        // air vents
+        for (int i = 0; i < 4; i++) box(GREY, 10.3, -12.0 + i * 0.7, -14.8, 0.6, 0.35, 6.0);
+        for (int i = 0; i < 3; i++) box(GREY, 10.3, -12.0 + i * 0.7, 14.0, 0.6, 0.35, 2.8);
+        // switch row
+        box(BLACK, 10.5, -9.3, -16.4, 0.5, 1.4, 13);
+        for (int i = 0; i < 7; i++) box(i % 2 == 0 ? CHROME : CYAN, 10.2, -9.0, -16.0 + i * 1.8, 0.5, 0.6, 0.8);
+
+        // steering wheel (ring of 12 segments) + column
+        wheel(7.0, -10.5, 9.0, -0.8);
+        box(BLACK, 7.5, -11.0, 8.3, 4.2, 1.6, 1.4);
     }
 
     private void windshield() {
